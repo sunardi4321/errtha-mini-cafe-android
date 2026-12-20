@@ -1,4 +1,3 @@
-
 name: Build ERRTHA MINI CAFE APK
 
 on:
@@ -30,6 +29,21 @@ jobs:
 
       - name: Extract project
         run: unzip -q ERRTHA_MINI_CAFE_ANDROID_PROJECT.zip -d project
+
+      - name: Fix Java Kotlin compatibility
+        run: |
+          cat >> project/ERRTHA_MINI_CAFE_ANDROID/app/build.gradle <<'EOF'
+
+          android {
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+              kotlinOptions {
+                  jvmTarget = '17'
+              }
+          }
+          EOF
 
       - name: Build APK
         run: |
