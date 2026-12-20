@@ -30,23 +30,34 @@ jobs:
       - name: Extract project
         run: unzip -q ERRTHA_MINI_CAFE_ANDROID_PROJECT.zip -d project
 
-            - name: Fix Android compatibility
+      - name: Fix Android compatibility
         run: |
-          cat >> project/ERRTHA_MINI_CAFE_ANDROID/app/build.gradle <<'EOF'
+          python3 - <<'PY'
+          from pathlib import Path
 
-          android {
-              defaultConfig {
-                  targetSdk 35
-              }
+          p = Path("project/ERRTHA_MINI_CAFE_ANDROID/app/build.gradle")
+          s = p.read_text()
+
+          s = s.replace("targetSdk 32", "targetSdk 35")
+
+          addition = """
               compileOptions {
                   sourceCompatibility JavaVersion.VERSION_17
                   targetCompatibility JavaVersion.VERSION_17
               }
+
               kotlinOptions {
                   jvmTarget = '17'
               }
-          }
-          EOF
+          """
+
+          if "compileOptions" not in s:
+              pos = s.rfind("}")
+              s = s[:pos] + addition + s[pos:]
+
+          p.write_text(s)
+          print(s)
+          PY
 
       - name: Build APK
         run: |
@@ -58,3 +69,4 @@ jobs:
         with:
           name: ERRTHA-MINI-CAFE-APK
           path: project/ERRTHA_MINI_CAFE_ANDROID/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
