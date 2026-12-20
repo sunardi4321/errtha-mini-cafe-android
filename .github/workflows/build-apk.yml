@@ -30,11 +30,14 @@ jobs:
       - name: Extract project
         run: unzip -q ERRTHA_MINI_CAFE_ANDROID_PROJECT.zip -d project
 
-      - name: Fix Java Kotlin compatibility
+            - name: Fix Android compatibility
         run: |
           cat >> project/ERRTHA_MINI_CAFE_ANDROID/app/build.gradle <<'EOF'
 
           android {
+              defaultConfig {
+                  targetSdk 35
+              }
               compileOptions {
                   sourceCompatibility JavaVersion.VERSION_17
                   targetCompatibility JavaVersion.VERSION_17
